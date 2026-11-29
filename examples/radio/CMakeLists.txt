@@ -15,3 +15,18 @@ add_library(course_spi SPI.c)
 target_include_directories(course_spi PUBLIC ${CMAKE_CURRENT_LIST_DIR})
 target_compile_options(course_spi PRIVATE -Wall -Wextra -Werror)
 target_link_libraries(course_spi PUBLIC pico_stdlib hardware_spi)
+
+add_executable(radio_spi_test spi_test.c ../lcd/lcd.c ../led_beacon/led.c)
+target_include_directories(radio_spi_test PRIVATE ../lcd ../led_beacon)
+target_compile_options(radio_spi_test PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(radio_spi_test PRIVATE course_spi hardware_pwm)
+pico_enable_stdio_usb(radio_spi_test 1)
+pico_enable_stdio_uart(radio_spi_test 0) # GPIO0/1 belong to the LCD.
+pico_add_extra_outputs(radio_spi_test)
+
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_custom_command(TARGET radio_spi_test POST_BUILD
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/../../tools/bin_to_uf2.py
+        ${CMAKE_CURRENT_BINARY_DIR}/radio_spi_test.bin
+        ${CMAKE_CURRENT_BINARY_DIR}/radio_spi_test.uf2
+    VERBATIM)

@@ -21,3 +21,24 @@ The course-supplied `rfm69c.c` and its header are absent from this checkout.
 The supplied `testSPI()` and the later initialization, transmit and receive
 milestones cannot yet be integrated. A successful build is not a physical SPI
 or radio test. No radio transmission is performed by this library.
+
+## Step 2: Standalone FIFO check (10.12)
+
+`spi_test.c` provides a small local FIFO check while the supplied `testSPI()` is
+unavailable. It writes 16 known bytes to FIFO address 0, reads them back, and
+compares all 16 bytes. It does not configure or start radio transmission.
+
+```sh
+cmake --build build-radio --target radio_spi_test -j2
+```
+
+Flash `build-radio/radio_spi_test.uf2`, then **disconnect and reconnect board
+power**. This ensures the RFM69W starts in standby with an empty FIFO. Pico reset
+alone does not reset the radio. The transaction runs once per boot; the LCD and
+LED1 show PASS/green or FAIL/red. The existing LED driver assumes HIGH is green;
+confirm the actual LED polarity on your board. USB CDC repeats the result every
+two seconds. A passing FIFO check verifies the local SPI connection only.
+
+Next, supply the original course `rfm69c.c` and its header to integrate 10.13–10.16:
+radio configuration, DIO0/GP20 completion interrupts, fixed-message TX/RX, then
+encoder/LCD messaging. No frequency or node address is selected by this SPI test.
