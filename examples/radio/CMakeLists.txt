@@ -42,17 +42,36 @@ add_library(course_transceiver transceiver.c)
 target_link_libraries(course_transceiver PUBLIC course_rfm hardware_sync)
 target_compile_options(course_transceiver PRIVATE -Wall -Wextra -Werror)
 
-add_executable(radio_spi_test spi_test.c ../lcd/lcd.c ../led_beacon/led.c)
-target_include_directories(radio_spi_test PRIVATE ../lcd ../led_beacon)
-target_compile_options(radio_spi_test PRIVATE -Wall -Wextra -Werror)
-target_link_libraries(radio_spi_test PRIVATE course_rfm hardware_pwm)
-pico_enable_stdio_usb(radio_spi_test 1)
-pico_enable_stdio_uart(radio_spi_test 0) # GPIO0/1 belong to the LCD.
-pico_add_extra_outputs(radio_spi_test)
+set(COURSE_NODE_ADDRESS 1 CACHE STRING "Local node address (1..254)")
+set(COURSE_RECIPIENT 2 CACHE STRING "Recipient (1..254 or 255 broadcast)")
+foreach(setting COURSE_NODE_ADDRESS COURSE_RECIPIENT)
+    if(NOT "${${setting}}" MATCHES "^[0-9]+$")
+        message(FATAL_ERROR "${setting} must be an integer")
+    endif()
+endforeach()
+if(COURSE_NODE_ADDRESS LESS 1 OR COURSE_NODE_ADDRESS GREATER 254 OR
+   COURSE_RECIPIENT LESS 1 OR COURSE_RECIPIENT GREATER 255 OR
+   COURSE_NODE_ADDRESS EQUAL COURSE_RECIPIENT)
+    message(FATAL_ERROR "Choose distinct local/recipient addresses in range")
+endif()
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
-add_custom_command(TARGET radio_spi_test POST_BUILD
-    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/../../tools/bin_to_uf2.py
-        ${CMAKE_CURRENT_BINARY_DIR}/radio_spi_test.bin
-        ${CMAKE_CURRENT_BINARY_DIR}/radio_spi_test.uf2
-    VERBATIM)
+function(add_radio_firmware target source)
+    add_executable(${target} ${source} ../lcd/lcd.c ../led_beacon/led.c)
+    target_include_directories(${target} PRIVATE ../lcd ../led_beacon)
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Werror)
+    target_compile_definitions(${target} PRIVATE
+        COURSE_NODE_ADDRESS=${COURSE_NODE_ADDRESS} COURSE_RECIPIENT=${COURSE_RECIPIENT})
+    target_link_libraries(${target} PRIVATE course_transceiver hardware_pwm)
+    pico_enable_stdio_usb(${target} 1)
+    pico_enable_stdio_uart(${target} 0) # GPIO0/1 belong to the LCD.
+    pico_add_extra_outputs(${target})
+    add_custom_command(TARGET ${target} POST_BUILD
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/bin_to_uf2.py
+            ${CMAKE_CURRENT_BINARY_DIR}/${target}.bin
+            ${CMAKE_CURRENT_BINARY_DIR}/${target}.uf2
+        VERBATIM)
+endfunction()
+
+add_radio_firmware(radio_spi_test spi_test.c)
+add_radio_firmware(radio_tx_test tx_test.c)

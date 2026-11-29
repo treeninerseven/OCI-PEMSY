@@ -59,3 +59,20 @@ existing encoder callback can continue handling GP8–10. No SPI accesses or mod
 changes run inside the ISR: it checks the driver's software mode and records
 `TRANSCEIVER_SENT` or `TRANSCEIVER_RECEIVED`. The main loop takes these flags
 atomically with `transceiver_take_events()`.
+
+## Step 5: Send a fixed message (10.14.3–10.14.4)
+
+`radio_tx_test.uf2` sends `Hallo` every three seconds. Sending follows standby,
+5 ms wait, FIFO loading, TX, DIO0 completion, standby, 5 ms wait, RX. The main
+loop waits for completion without blocking encoder handling. LED1 toggles on
+completion, with LCD and USB status. A completion event confirms local emission,
+not reception by the peer. Pending received packets take priority over sending.
+
+Node 1 and recipient 2 are defaults. Configure your assigned group and addresses:
+
+```sh
+cmake -S examples/radio -B build-radio -DCOURSE_GROUP=1 -DCOURSE_NODE_ADDRESS=1 -DCOURSE_RECIPIENT=2
+cmake --build build-radio --target radio_tx_test -j2
+```
+
+Use a complete board power cycle before testing the supplied FIFO test.

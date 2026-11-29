@@ -48,3 +48,48 @@ uint32_t transceiver_take_events(void)
     restore_interrupts(saved);
     return events;
 }
+
+bool transceiver_send(uint8_t recipient, const char *message)
+{
+    if (message == NULL || recipient == 0 || RFM_GetMode() != RX) {
+        return false;
+    }
+    uint32_t length = 0;
+    while (length <= 16 && message[length] != '\0') {
+        length++;
+    }
+    if (length == 0 || length > 16) {
+        return false;
+    }
+
+    uint32_t saved = save_and_disable_interrupts();
+    // Give a received packet priority instead of overwriting its FIFO.
+    if (pending_events != 0 || gpio_get(RADIO_DIO0)) {
+        restore_interrupts(saved);
+        return false;
+    }
+    gpio_set_irq_enabled(RADIO_DIO0, GPIO_IRQ_EDGE_RISE, false);
+    restore_interrupts(saved);
+
+    RFM_StandbyMode();
+    sleep_ms(5);
+    RFM_Send(recipient, message);
+    gpio_acknowledge_irq(RADIO_DIO0, GPIO_IRQ_EDGE_RISE);
+    RFM_TxMode();
+    // Enable after currentMode is TX; a latched edge is still delivered.
+    gpio_set_irq_enabled(RADIO_DIO0, GPIO_IRQ_EDGE_RISE, true);
+    return true;
+}
+
+void transceiver_finish_send(void)
+{
+    if (RFM_GetMode() != TX) {
+        return;
+    }
+    gpio_set_irq_enabled(RADIO_DIO0, GPIO_IRQ_EDGE_RISE, false);
+    RFM_StandbyMode();
+    sleep_ms(5);
+    gpio_acknowledge_irq(RADIO_DIO0, GPIO_IRQ_EDGE_RISE);
+    RFM_RxMode();
+    gpio_set_irq_enabled(RADIO_DIO0, GPIO_IRQ_EDGE_RISE, true);
+}

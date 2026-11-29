@@ -13,3 +13,4 @@ void gpio_acknowledge_irq(unsigned pin, uint32_t events);
 void gpio_add_raw_irq_handler(unsigned pin, void (*handler)(void));
 void gpio_set_irq_enabled(unsigned pin, uint32_t events, bool enabled);
 void irq_set_enabled(unsigned irq, bool enabled);
+bool gpio_get(unsigned pin);
