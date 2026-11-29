@@ -1,5 +1,17 @@
 cmake_minimum_required(VERSION 3.16)
 
+option(COURSE_HOST_TESTS "Build chapter 10 protocol tests without Pico hardware" OFF)
+if(COURSE_HOST_TESTS)
+    project(course_radio_tests C)
+    set(CMAKE_C_STANDARD 11)
+    enable_testing()
+    add_executable(test_transceiver tests/test_transceiver.c transceiver.c)
+    target_include_directories(test_transceiver PRIVATE tests/stubs .)
+    target_compile_options(test_transceiver PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+    add_test(NAME completion_interrupts COMMAND test_transceiver)
+    return()
+endif()
+
 if(NOT PICO_SDK_PATH AND DEFINED ENV{PICO_SDK_PATH})
     set(PICO_SDK_PATH "$ENV{PICO_SDK_PATH}")
 endif()
@@ -25,6 +37,10 @@ add_library(course_rfm rfm69c.c)
 target_link_libraries(course_rfm PUBLIC course_spi)
 target_compile_options(course_rfm PRIVATE -Wall -Wextra -Werror)
 target_compile_definitions(course_rfm PRIVATE COURSE_FREQUENCY_HZ=${COURSE_FREQUENCY_HZ}ULL)
+
+add_library(course_transceiver transceiver.c)
+target_link_libraries(course_transceiver PUBLIC course_rfm hardware_sync)
+target_compile_options(course_transceiver PRIVATE -Wall -Wextra -Werror)
 
 add_executable(radio_spi_test spi_test.c ../lcd/lcd.c ../led_beacon/led.c)
 target_include_directories(radio_spi_test PRIVATE ../lcd ../led_beacon)

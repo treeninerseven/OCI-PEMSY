@@ -50,3 +50,12 @@ cmake -S examples/radio -B build-radio -DCOURSE_GROUP=1
 
 The supplied `RFM_Initialize()` accepts power directly in dBm and adds 18
 internally. Pass `-8` for the handout's initial -8 dBm setting, not `10`.
+
+## Step 4: Completion interrupts (10.14.2)
+
+`transceiver_init()` initializes the radio at -8 dBm, attaches a rising-edge
+handler to DIO0/GP20, and enters RX. Its raw GPIO handler claims only GP20, so the
+existing encoder callback can continue handling GP8–10. No SPI accesses or mode
+changes run inside the ISR: it checks the driver's software mode and records
+`TRANSCEIVER_SENT` or `TRANSCEIVER_RECEIVED`. The main loop takes these flags
+atomically with `transceiver_take_events()`.
