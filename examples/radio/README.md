@@ -76,3 +76,29 @@ cmake --build build-radio --target radio_tx_test -j2
 ```
 
 Use a complete board power cycle before testing the supplied FIFO test.
+
+## Step 6: Receive and display (10.15)
+
+`radio_rx_test.uf2` stays in RX. On a PayloadReady interrupt it reads the packet
+in the main loop, displays sender and text on the LCD, toggles LED1 and prints
+the packet to USB CDC. Received text is limited to 16 bytes and NUL-terminated.
+
+To receive node 1's messages, build node 2 separately with the same assigned group:
+
+```sh
+cmake -S examples/radio -B build-radio-node2 -DPICO_SDK_PATH="$PWD/.deps/pico-sdk" -DCOURSE_GROUP=1 -DCOURSE_NODE_ADDRESS=2 -DCOURSE_RECIPIENT=1
+cmake --build build-radio-node2 --target radio_rx_test -j2
+```
+
+Host tests exercise IRQ classification and atomic consumption, the transmit
+sequence, initialization failure, frequency/power encoding, short-message
+padding, full 16-byte messages, broadcast and unicast packet parsing:
+
+```sh
+cmake -S examples/radio -B build-radio-host -DCOURSE_HOST_TESTS=ON
+cmake --build build-radio-host
+ctest --test-dir build-radio-host --output-on-failure
+```
+
+These simulations and successful cross-compilation do not verify physical SPI,
+interrupt wiring, antenna, actual RF reception or the LCD on your board.
