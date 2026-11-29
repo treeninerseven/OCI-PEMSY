@@ -5,6 +5,7 @@
 #define GPIO_IRQ_EDGE_RISE 8u
 #define IO_IRQ_BANK0 13
 void sleep_ms(uint32_t ms);
+void stdio_init_all(void);
 void gpio_init(unsigned pin);
 void gpio_set_dir(unsigned pin, bool out);
 void gpio_disable_pulls(unsigned pin);

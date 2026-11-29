@@ -5,7 +5,9 @@
 #define ENC_B 8
 #define ENC_SW 10
 #define DEBOUNCE_MS 30
-#define LONG_PRESS_MS 1000
+#ifndef ENCODER_LONG_PRESS_MS
+#define ENCODER_LONG_PRESS_MS 1000
+#endif
 
 volatile int rotation;
 volatile int short_press_count;
@@ -67,7 +69,7 @@ static void irq_handler_rotary(uint gpio, uint32_t events)
         button_pressed = pressed;
         if (pressed) {
             pressed_ms = now;
-        } else if (now - pressed_ms >= LONG_PRESS_MS) {
+        } else if (now - pressed_ms >= ENCODER_LONG_PRESS_MS) {
             long_press_count++;
         } else {
             short_press_count++;

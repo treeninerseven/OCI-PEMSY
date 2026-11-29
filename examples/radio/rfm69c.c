@@ -45,7 +45,8 @@ bool testSPI(void);
 
 uint8_t id;
 
-uint8_t currentMode;
+// Read by the DIO0 ISR as well as the main loop.
+volatile uint8_t currentMode;
 
 bool RFM_Initialize(const int8_t p_out, const uint8_t nodeAddress) {
 

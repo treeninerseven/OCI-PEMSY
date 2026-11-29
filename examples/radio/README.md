@@ -19,8 +19,8 @@ cmake --build build-radio --target course_spi -j2
 
 ## Step 2: Standalone FIFO check (10.12)
 
-`spi_test.c` calls the supplied course `testSPI()`. It writes 16 known bytes to FIFO address 0, reads them back, and
-compares all 16 bytes. It does not configure or start radio transmission.
+`spi_test.c` calls the supplied course `testSPI()`. It writes 16 known bytes to
+FIFO address 0, reads them back, and compares all 16 bytes. It does not configure or start radio transmission.
 
 ```sh
 cmake --build build-radio --target radio_spi_test -j2
@@ -37,7 +37,8 @@ two seconds. A passing FIFO check verifies the local SPI connection only.
 
 `rfm69c.c/.h` are the supplied course files. Local adjustments correct the SPI
 initialization spelling, propagate FIFO test failure, clear short-message padding,
-and correct a signed-byte pointer mismatch. The driver retains its original
+correct a signed-byte pointer mismatch,
+and mark the mode shared with the ISR as volatile. The driver retains its original
 blocking mode-change waits; if the radio does not respond, those waits may block.
 
 `COURSE_GROUP` selects the handout frequency: groups 1–6 use 869.80, 869.82,
@@ -102,3 +103,36 @@ ctest --test-dir build-radio-host --output-on-failure
 
 These simulations and successful cross-compilation do not verify physical SPI,
 interrupt wiring, antenna, actual RF reception or the LCD on your board.
+
+## Step 7: Bidirectional text messaging (10.16)
+
+Build `radio_messenger` for each node. Reuse the group/node settings above, with
+node 1 sending to 2 and node 2 sending to 1. Both radios must use the same group.
+
+```sh
+cmake --build build-radio --target radio_messenger -j2
+cmake --build build-radio-node2 --target radio_messenger -j2
+```
+
+- Idle mode listens in RX and displays the latest received message.
+- Hold the encoder button for at least three seconds, then release to enter editing.
+- Rotate to select A–Z, as in the existing chapter 8 exercise.
+- Short-press to append the selected character. At most 16 characters are stored.
+- Hold for three seconds and release to send the confirmed characters and leave
+  editing. An empty message cancels editing. The unconfirmed preview is not sent.
+- On local send completion, return through standby to RX. Incoming messages
+  received during editing are saved and displayed after editing/sending ends.
+
+A scripted host test also checks editing, deferred sending, receive-during-edit,
+the 16-character limit and empty-edit cancellation.
+
+The shared encoder now permits an `ENCODER_LONG_PRESS_MS` compile setting. Only
+this messenger sets 3000 ms; the existing chapter 8 example retains its 1000 ms
+default. GP20 uses the raw SDK IRQ handler alongside the encoder callback.
+
+Artifacts are `build-radio/radio_messenger.uf2` (node 1) and
+`build-radio-node2/radio_messenger.uf2` (node 2). All firmware enables USB CDC and
+disables UART because the LCD occupies GP0/1. Sending waits for DIO0 completion;
+there is no acknowledgment or retransmission protocol in this chapter's driver.
+Hardware assembly (10.8) and all physical SPI/RF/LCD/encoder checks still need to
+be performed on the course boards. No flashing or over-the-air test was run here.
