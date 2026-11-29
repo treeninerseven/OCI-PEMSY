@@ -17,15 +17,9 @@ cmake -S examples/radio -B build-radio -DPICO_SDK_PATH="$PWD/.deps/pico-sdk"
 cmake --build build-radio --target course_spi -j2
 ```
 
-The course-supplied `rfm69c.c` and its header are absent from this checkout.
-The supplied `testSPI()` and the later initialization, transmit and receive
-milestones cannot yet be integrated. A successful build is not a physical SPI
-or radio test. No radio transmission is performed by this library.
-
 ## Step 2: Standalone FIFO check (10.12)
 
-`spi_test.c` provides a small local FIFO check while the supplied `testSPI()` is
-unavailable. It writes 16 known bytes to FIFO address 0, reads them back, and
+`spi_test.c` calls the supplied course `testSPI()`. It writes 16 known bytes to FIFO address 0, reads them back, and
 compares all 16 bytes. It does not configure or start radio transmission.
 
 ```sh
@@ -39,6 +33,20 @@ LED1 show PASS/green or FAIL/red. The existing LED driver assumes HIGH is green;
 confirm the actual LED polarity on your board. USB CDC repeats the result every
 two seconds. A passing FIFO check verifies the local SPI connection only.
 
-Next, supply the original course `rfm69c.c` and its header to integrate 10.13–10.16:
-radio configuration, DIO0/GP20 completion interrupts, fixed-message TX/RX, then
-encoder/LCD messaging. No frequency or node address is selected by this SPI test.
+## Step 3: Supplied driver integration (10.13–10.14.1)
+
+`rfm69c.c/.h` are the supplied course files. Local adjustments correct the SPI
+initialization spelling, propagate FIFO test failure, clear short-message padding,
+and correct a signed-byte pointer mismatch. The driver retains its original
+blocking mode-change waits; if the radio does not respond, those waits may block.
+
+`COURSE_GROUP` selects the handout frequency: groups 1–6 use 869.80, 869.82,
+869.84, 869.86, 869.88 and 869.90 MHz. Group 1 is a configurable default, not a
+confirmation of your group's assignment. Set the assigned group before transmitting:
+
+```sh
+cmake -S examples/radio -B build-radio -DCOURSE_GROUP=1
+```
+
+The supplied `RFM_Initialize()` accepts power directly in dBm and adds 18
+internally. Pass `-8` for the handout's initial -8 dBm setting, not `10`.

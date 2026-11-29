@@ -1,7 +1,6 @@
 #include <stdio.h>
-#include <string.h>
 #include "pico/stdlib.h"
-#include "SPI.h"
+#include "rfm69c.h"
 #include "lcd.h"
 #include "led.h"
 
@@ -14,11 +13,7 @@ int main(void)
 
     // Start with a fully power-cycled board: the radio must be in standby
     // with an empty FIFO. Resetting only the Pico does not clear the radio.
-    uint8_t sent[] = "SPI FIFO TEST OK";
-    uint8_t received[16] = {0};
-    bool success = SPI_write(0, sent, sizeof(received)) &&
-                   SPI_read(0, received, sizeof(received)) &&
-                   memcmp(sent, received, sizeof(received)) == 0;
+    bool success = testSPI();
 
     lcd_writeCommand(0x0C);
     lcd_locate(0, 0);
