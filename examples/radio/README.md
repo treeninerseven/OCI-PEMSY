@@ -1,5 +1,19 @@
 # Chapter 10: Radio operation
 
+## Standalone NSS toggle
+
+`nss_toggle.c` drives NSS on GP17 (Pico physical pin 22) as a GPIO output.
+It starts HIGH, waits two seconds, then alternates LOW/HIGH every two seconds
+(four-second period). It only initializes GP17; SPI, radio, LCD and stdio are unused.
+
+After configuring the build as shown below:
+
+```sh
+cmake --build build-radio --target radio_nss_toggle -j2
+```
+
+Flash `build-radio/radio_nss_toggle.uf2` via BOOTSEL / `RPI-RP2`.
+
 ## Step 1: SPI interface (10.11–10.12)
 
 `SPI.c` provides the four interfaces required by the handout. It uses SPI0 at

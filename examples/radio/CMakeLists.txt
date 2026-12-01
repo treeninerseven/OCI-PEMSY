@@ -66,6 +66,18 @@ if(COURSE_NODE_ADDRESS LESS 1 OR COURSE_NODE_ADDRESS GREATER 254 OR
 endif()
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_executable(radio_nss_toggle nss_toggle.c)
+target_link_libraries(radio_nss_toggle PRIVATE pico_stdlib)
+target_compile_options(radio_nss_toggle PRIVATE -Wall -Wextra -Werror)
+pico_enable_stdio_usb(radio_nss_toggle 0)
+pico_enable_stdio_uart(radio_nss_toggle 0)
+pico_add_extra_outputs(radio_nss_toggle)
+add_custom_command(TARGET radio_nss_toggle POST_BUILD
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/bin_to_uf2.py
+        ${CMAKE_CURRENT_BINARY_DIR}/radio_nss_toggle.bin
+        ${CMAKE_CURRENT_BINARY_DIR}/radio_nss_toggle.uf2
+    VERBATIM)
+
 function(add_radio_firmware target source)
     add_executable(${target} ${source} ../lcd/lcd.c ../led_beacon/led.c)
     target_include_directories(${target} PRIVATE ../lcd ../led_beacon)
