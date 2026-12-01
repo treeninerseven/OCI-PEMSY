@@ -1,5 +1,12 @@
 # Chapter 10 RP2040 Pico firmware
 
+`radio_nss_toggle.uf2` is a standalone GPIO test built from source commit
+`0e8391d`: NSS on GP17 (physical pin 22) starts HIGH and alternates HIGH/LOW
+every two seconds. Flash via BOOTSEL / `RPI-RP2`. It does not initialize SPI
+or the radio. Cross-compilation passed; physical operation is unverified.
+
+The node firmware listed below uses the following source and settings.
+
 Source commit: `0a0f1ca1740fbb82010698eb8e2790f420d85f23`.
 Built using Pico SDK 2.1.1 and Arm GNU Toolchain 14.2.Rel1.
 
