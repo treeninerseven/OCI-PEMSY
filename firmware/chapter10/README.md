@@ -1,5 +1,11 @@
 # Chapter 10 RP2040 Pico firmware
 
+`board_gpio_diagnostic.uf2` tests the whole board: cached boot SPI FIFO byte
+comparison plus a repeating GPIO scan (LOW/HIGH, two seconds each). USB serial
+accepts a GPIO number followed by Enter to repeat just that pin. Input-only
+and LCD safety restrictions apply; see the
+[diagnostic instructions](../../examples/radio/GPIO_DIAGNOSTIC.md).
+
 `radio_nss_toggle.uf2` is a standalone GPIO test built from source commit
 `0e8391d`: NSS on GP17 (physical pin 22) starts HIGH and alternates HIGH/LOW
 every two seconds. Flash via BOOTSEL / `RPI-RP2`. It does not initialize SPI

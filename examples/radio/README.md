@@ -1,5 +1,13 @@
 # Chapter 10: Radio operation
 
+## Whole-board diagnostic
+
+`board_gpio_diagnostic.uf2` prints the actual boot-time SPI FIFO data and scans
+all exposed Pico GPIO plus the onboard LED, with two seconds per LOW/HIGH phase.
+USB commands can hold the scan on one selected GPIO. Peripheral outputs and
+switch contacts remain inputs; LCD RW stays LOW. See
+[GPIO_DIAGNOSTIC.md](GPIO_DIAGNOSTIC.md) for pin coverage, restrictions and use.
+
 ## Standalone NSS toggle
 
 `nss_toggle.c` drives NSS on GP17 (Pico physical pin 22) as a GPIO output.

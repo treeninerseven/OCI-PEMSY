@@ -95,6 +95,18 @@ function(add_radio_firmware target source)
         VERBATIM)
 endfunction()
 
+add_executable(board_gpio_diagnostic gpio_diagnostic.c)
+target_link_libraries(board_gpio_diagnostic PRIVATE course_spi)
+target_compile_options(board_gpio_diagnostic PRIVATE -Wall -Wextra -Werror)
+pico_enable_stdio_usb(board_gpio_diagnostic 1)
+pico_enable_stdio_uart(board_gpio_diagnostic 0)
+pico_add_extra_outputs(board_gpio_diagnostic)
+add_custom_command(TARGET board_gpio_diagnostic POST_BUILD
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/bin_to_uf2.py
+        ${CMAKE_CURRENT_BINARY_DIR}/board_gpio_diagnostic.bin
+        ${CMAKE_CURRENT_BINARY_DIR}/board_gpio_diagnostic.uf2
+    VERBATIM)
+
 add_radio_firmware(radio_spi_test spi_test.c)
 add_radio_firmware(radio_tx_test tx_test.c)
 add_radio_firmware(radio_rx_test rx_test.c)
