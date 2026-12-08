@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "transceiver.h"
+#include "radio_config.h"
 #include "encoder.h"
 #include "lcd.h"
 #include "led.h"

@@ -91,10 +91,19 @@ loop waits for completion without blocking encoder handling. LED1 toggles on
 completion, with LCD and USB status. A completion event confirms local emission,
 not reception by the peer. Pending received packets take priority over sending.
 
-Node 1 and recipient 2 are defaults. Configure your assigned group and addresses:
+Addresses are set directly in [`radio_config.h`](radio_config.h), shared by the
+messenger and TX/RX tests. The default is node 1 sending to node 2:
+
+```c
+#define COURSE_NODE_ADDRESS 1
+#define COURSE_RECIPIENT    2
+```
+
+Edit these values before building each board. Address settings no longer come
+from JSON or CMake `-D` options. Configure your assigned frequency group:
 
 ```sh
-cmake -S examples/radio -B build-radio -DCOURSE_GROUP=1 -DCOURSE_NODE_ADDRESS=1 -DCOURSE_RECIPIENT=2
+cmake -S examples/radio -B build-radio -DCOURSE_GROUP=1
 cmake --build build-radio --target radio_tx_test -j2
 ```
 
@@ -106,10 +115,17 @@ Use a complete board power cycle before testing the supplied FIFO test.
 in the main loop, displays sender and text on the LCD, toggles LED1 and prints
 the packet to USB CDC. Received text is limited to 16 bytes and NUL-terminated.
 
-To receive node 1's messages, build node 2 separately with the same assigned group:
+After saving or flashing node 1's UF2, change `radio_config.h` to:
+
+```c
+#define COURSE_NODE_ADDRESS 2
+#define COURSE_RECIPIENT    1
+```
+
+Then build node 2 with the same assigned frequency group:
 
 ```sh
-cmake -S examples/radio -B build-radio-node2 -DPICO_SDK_PATH="$PWD/.deps/pico-sdk" -DCOURSE_GROUP=1 -DCOURSE_NODE_ADDRESS=2 -DCOURSE_RECIPIENT=1
+cmake -S examples/radio -B build-radio-node2 -DPICO_SDK_PATH="$PWD/.deps/pico-sdk" -DCOURSE_GROUP=1
 cmake --build build-radio-node2 --target radio_rx_test -j2
 ```
 
@@ -128,11 +144,14 @@ interrupt wiring, antenna, actual RF reception or the LCD on your board.
 
 ## Step 7: Bidirectional text messaging (10.16)
 
-Build `radio_messenger` for each node. Reuse the group/node settings above, with
-node 1 sending to 2 and node 2 sending to 1. Both radios must use the same group.
+Build `radio_messenger` separately for each board, editing `radio_config.h`
+before each build. Both radios must use the same group. Build and save/flash
+node 1 before changing the header for node 2:
 
 ```sh
+# With radio_config.h set to local 1, recipient 2:
 cmake --build build-radio --target radio_messenger -j2
+# Save/flash build-radio/radio_messenger.uf2, then edit the header to 2 and 1.
 cmake --build build-radio-node2 --target radio_messenger -j2
 ```
 
@@ -152,8 +171,10 @@ The shared encoder now permits an `ENCODER_LONG_PRESS_MS` compile setting. Only
 this messenger sets 3000 ms; the existing chapter 8 example retains its 1000 ms
 default. GP20 uses the raw SDK IRQ handler alongside the encoder callback.
 
-Artifacts are `build-radio/radio_messenger.uf2` (node 1) and
-`build-radio-node2/radio_messenger.uf2` (node 2). All firmware enables USB CDC and
+Following that sequence, artifacts are `build-radio/radio_messenger.uf2` (node 1)
+and `build-radio-node2/radio_messenger.uf2` (node 2). Rebuilding either directory
+always uses the current header values; directory names do not select addresses.
+The checked-in header defaults to node 1. All firmware enables USB CDC and
 disables UART because the LCD occupies GP0/1. Sending waits for DIO0 completion;
 there is no acknowledgment or retransmission protocol in this chapter's driver.
 Hardware assembly (10.8) and all physical SPI/RF/LCD/encoder checks still need to

@@ -28,7 +28,7 @@ void lcd_print(char *text) {
     memcpy(display[display_row], text, 17);
 }
 void encoder_init(void) {}
-bool transceiver_init(uint8_t node) { assert(node == 1); return true; }
+bool transceiver_init(uint8_t node) { assert(node == COURSE_NODE_ADDRESS); return true; }
 uint32_t transceiver_take_events(void) {
     uint32_t events = next_events;
     next_events = 0;
@@ -39,7 +39,7 @@ Packet RFM_GetRxPacket(void) {
     return packet;
 }
 bool transceiver_send(uint8_t recipient, const char *message) {
-    assert(recipient == 2);
+    assert(recipient == COURSE_RECIPIENT);
     send_calls++;
     if (send_calls <= 2) {
         assert(strcmp(message, "B") == 0);
