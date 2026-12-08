@@ -21,10 +21,8 @@
 
 #define BROADCAST_ADDR		0xFF
 
-// Course group 4 by default; CMake selects groups 1 through 6.
-#ifndef COURSE_FREQUENCY_HZ
+// Edit the frequency here (Hz). Course group 4: 869.86 MHz.
 #define COURSE_FREQUENCY_HZ 869860000ULL
-#endif
 #define FREQUENCY_WORD ((COURSE_FREQUENCY_HZ * 524288ULL) / 32000000ULL)
 #define FREQ_SET_868 { (FREQUENCY_WORD >> 16) & 0xFF, \
                       (FREQUENCY_WORD >> 8) & 0xFF, FREQUENCY_WORD & 0xFF }

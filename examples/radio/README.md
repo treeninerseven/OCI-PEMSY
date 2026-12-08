@@ -63,13 +63,16 @@ correct a signed-byte pointer mismatch,
 and mark the mode shared with the ISR as volatile. The driver retains its original
 blocking mode-change waits; if the radio does not respond, those waits may block.
 
-`COURSE_GROUP` selects the handout frequency: groups 1–6 use 869.80, 869.82,
-869.84, 869.86, 869.88 and 869.90 MHz. Group 4 (869.86 MHz) is the configurable default, not a
-confirmation of your group's assignment. Set the assigned group before transmitting:
+Set the frequency directly in [`rfm69c.c`](rfm69c.c):
 
-```sh
-cmake -S examples/radio -B build-radio -DCOURSE_GROUP=4
+```c
+#define COURSE_FREQUENCY_HZ 869860000ULL
 ```
+
+This selects group 4 (869.86 MHz). Groups 1–6 use 869.80, 869.82,
+869.84, 869.86, 869.88 and 869.90 MHz. Enter the frequency in Hz,
+then rebuild each board. Both boards must use the same frequency.
+CMake does not select or override the frequency.
 
 The supplied `RFM_Initialize()` accepts power directly in dBm and adds 18
 internally. Pass `-8` for the handout's initial -8 dBm setting, not `10`.
@@ -99,10 +102,10 @@ Set the two address numbers at the top of [`tx_test.c`](tx_test.c):
 ```
 
 Edit these values before building each board. Address settings no longer come
-from JSON or CMake `-D` options. Configure your assigned frequency group:
+from JSON or CMake `-D` options. Set your assigned frequency in `rfm69c.c`, then build:
 
 ```sh
-cmake -S examples/radio -B build-radio -DCOURSE_GROUP=4
+cmake -S examples/radio -B build-radio
 cmake --build build-radio --target radio_tx_test -j2
 ```
 
@@ -123,7 +126,7 @@ Set the local address at the top of [`rx_test.c`](rx_test.c) to 2:
 Then build node 2 with the same assigned frequency group:
 
 ```sh
-cmake -S examples/radio -B build-radio-node2 -DPICO_SDK_PATH="$PWD/.deps/pico-sdk" -DCOURSE_GROUP=4
+cmake -S examples/radio -B build-radio-node2 -DPICO_SDK_PATH="$PWD/.deps/pico-sdk"
 cmake --build build-radio-node2 --target radio_rx_test -j2
 ```
 
