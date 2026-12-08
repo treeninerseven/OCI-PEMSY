@@ -56,7 +56,7 @@ int main(void)
     assert(RFM_Initialize(-8, 1));
     assert(RFM_GetMode() == STANDBY && RFM_GetNodeAddress() == 1);
     assert(registers[0x11] == (0x80 | 10)); // -8 dBm, PA0 enabled.
-    uint32_t frequency = (869840000ULL * 524288ULL) / 32000000ULL;
+    uint32_t frequency = (869860000ULL * 524288ULL) / 32000000ULL;
     assert(registers[7] == (uint8_t)(frequency >> 16));
     assert(registers[8] == (uint8_t)(frequency >> 8));
     assert(registers[9] == (uint8_t)frequency);

@@ -13,10 +13,12 @@ or the radio. Cross-compilation passed; physical operation is unverified.
 
 The node firmware listed below uses the following source and settings.
 
-Source commit: `0a0f1ca1740fbb82010698eb8e2790f420d85f23`.
+Rebuilt from the chapter 10 sources with group 4 frequency settings.
+Node 1 uses source addresses 1 → 2; node 2 uses 2 → 1.
+The checked-in source defaults to node 1; edit its address lines to build node 2.
 Built using Pico SDK 2.1.1 and Arm GNU Toolchain 14.2.Rel1.
 
-All radio firmware here uses **course group 1 (869.80 MHz)** and an initial
+All radio firmware here uses **course group 4 (869.86 MHz)** and an initial
 transmit power of **-8 dBm**. Confirm your assigned group before using TX or
 messenger firmware; rebuild for another group as described in
 [the project README](../../examples/radio/README.md).
