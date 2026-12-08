@@ -1,8 +1,10 @@
 #include <stdio.h>
 #include "transceiver.h"
-#include "radio_config.h"
 #include "lcd.h"
 #include "led.h"
+
+#define COURSE_NODE_ADDRESS 1  // Local address
+#define COURSE_RECIPIENT    2  // Destination address
 
 int main(void)
 {

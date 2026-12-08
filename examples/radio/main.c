@@ -1,10 +1,12 @@
 #include <stdio.h>
 #include <string.h>
 #include "transceiver.h"
-#include "radio_config.h"
 #include "encoder.h"
 #include "lcd.h"
 #include "led.h"
+
+#define COURSE_NODE_ADDRESS 1  // Local address
+#define COURSE_RECIPIENT    2  // Destination address
 
 static void display_line(uint8_t row, const char *text)
 {
